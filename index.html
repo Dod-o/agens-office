@@ -1,0 +1,283 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>Agens 办公室 · 团队进度</title>
+<style>
+*{box-sizing:border-box}
+:root{--ink:#203a42;--line:#b9d3cc;--paper:#fffef7}
+body{margin:0;color:var(--ink);font:16px/1.55 system-ui,"Microsoft YaHei",sans-serif;
+ background-color:#eff8f2;background-image:linear-gradient(#cce4d955 1px,transparent 1px),linear-gradient(90deg,#cce4d955 1px,transparent 1px);background-size:24px 24px}
+main{max-width:1220px;margin:auto;padding:42px 32px}
+header,.brand,nav,.label,footer,dialog header{display:flex;align-items:center}
+header,footer,.label{justify-content:space-between;gap:8px}
+.brand{gap:16px}
+h1,h2,p{margin:0}
+h1{font-size:34px;line-height:1.25;font-weight:900}
+.time,footer{color:#50696a;font-size:14px}
+.time{text-align:right}
+time{display:block;font-weight:750;color:var(--ink);font-variant-numeric:tabular-nums}
+canvas{display:block;width:100%;image-rendering:pixelated}
+#logo{width:64px}
+button{font:inherit;color:inherit;cursor:pointer;background:none;border:0;padding:0}
+button:focus-visible{outline:3px solid #175cb1;outline-offset:4px}
+nav{margin:28px 0 22px;gap:10px;flex-wrap:wrap}
+nav button,.badge{display:inline-flex;align-items:center;justify-content:center;gap:7px;font-weight:700;white-space:nowrap}
+nav button{background:var(--paper);border:2px solid var(--line);border-radius:5px;padding:7px 15px;font-size:15px}
+nav button:hover{border-color:var(--ink)}
+nav button[aria-pressed=true]{background:var(--ink);color:white;border-color:var(--ink);box-shadow:0 3px #92b7ab}
+nav small{font:700 14px monospace;opacity:.8}
+.working{--dot:#19b68a;--bg:#d6f6e8;--text:#105b49}
+.review{--dot:#578ded;--bg:#e0edff;--text:#274d88}
+.waiting{--dot:#f1aa35;--bg:#fff0c6;--text:#794608}
+.badge{font-size:12px;padding:3px 7px;background:var(--bg);color:var(--text);border-radius:3px;gap:5px}
+.badge:before,nav .state:before{content:"";background:var(--dot);width:8px;height:8px;box-shadow:inset 0 -2px #0002}
+#floor{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;background:var(--ink);border:4px solid var(--ink);box-shadow:0 7px #90bdad}
+.seat{overflow:hidden;background:var(--paper);text-align:left;display:flex;flex-direction:column}
+.seat>*{width:100%}
+.seat:focus-visible{outline-offset:-4px;z-index:1}
+.seat[hidden]{display:none}
+@media(hover:hover){.seat:hover{background:#fff3bd}}
+.seat:active{transform:translateY(2px)}
+.art{border-bottom:2px solid var(--ink)}
+.info{display:block;padding:14px}
+.label{font-size:18px;font-weight:800}
+.desc{display:flex;align-items:center;justify-content:space-between;font-size:14px;color:#486064;margin-top:7px;gap:4px}
+.desc:after{content:"";width:7px;height:7px;border:solid var(--ink);border-width:2px 2px 0 0;transform:rotate(45deg);margin-right:3px;flex:none}
+footer{margin-top:30px;border-top:2px dashed var(--line);padding-top:14px;font-size:13px}
+dialog{width:min(420px,92%);border:3px solid var(--ink);border-radius:7px;padding:0;color:inherit;background:var(--paper);box-shadow:0 7px var(--ink)}
+dialog::backdrop{background:#132c36aa}
+dialog section{padding:20px 24px 26px}
+dialog h2{font-size:22px}
+dialog h3{font-size:14px;color:#547371;margin:16px 0 4px}
+#close{position:absolute;top:10px;right:10px;width:40px;height:40px;background:var(--paper);border:2px solid var(--ink);border-radius:4px;display:grid;place-items:center}
+@media(max-width:1010px){
+ main{max-width:750px;padding:26px 20px}
+ #floor{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:600px){
+ main{padding:22px 12px}
+ .brand{gap:7px}#logo{width:39px}h1{font-size:21px}
+ .time{font-size:11px}nav{margin:20px 0 16px;display:grid;grid-template-columns:repeat(4,1fr);gap:4px}
+ nav button{font-size:13px;padding:9px 0;gap:4px}nav small{font-size:12px}
+ nav .state:before{width:6px;height:6px}
+ #floor{gap:3px}.info{padding:9px 8px}.label{font-size:15px;gap:2px;flex-wrap:wrap}
+ main>header{flex-wrap:wrap}
+ .badge{font-size:11px;gap:3px;padding:2px 4px}.badge:before{width:6px;height:6px}
+ .desc{font-size:12px;min-height:3.1em;align-items:flex-start;margin-top:5px}.desc:after{margin-top:5px}
+ footer{font-size:12px}
+}
+@media(max-width:360px){nav .state:before{display:none}.label{font-size:14px}.brand{gap:4px}#logo{width:30px}h1{font-size:19px}}
+@media(prefers-reduced-motion:reduce){.seat{transition:none}}
+</style>
+<main>
+  <header>
+    <div class="brand"><canvas id="logo" width="32" height="32" aria-hidden="true"></canvas><h1>Agens 办公室</h1></div>
+    <p class="time"><time datetime="2026-12-31T16:28:00+08:00">2026-12-31 16:28</time>北京时间快照 · 非实时</p>
+  </header>
+  <nav aria-label="按工作状态筛选"></nav>
+  <div id="floor"></div>
+  <footer><span id="count" role="status"></span><span>已发布 · v0.7.12</span></footer>
+</main>
+<dialog aria-labelledby="role">
+  <canvas class="art" width="144" height="88" aria-hidden="true"></canvas>
+  <button id="close" aria-label="关闭详情" title="关闭详情" autofocus>
+    <svg width="22" height="22" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg>
+  </button>
+  <section>
+    <header><h2 id="role"></h2><span class="badge"></span></header>
+    <h3>当前进展</h3><p id="progress"></p>
+    <h3>下一步</h3><p id="next"></p>
+  </section>
+</dialog>
+<script>
+const jobs = [
+  ["产品协调","进行中","跟进功能交付","整理用户反馈，逐项核对功能进展和交付范围。","跟进验证结果，区分已经发布的功能和仍待确认的改动。"],
+  ["Teams 开发","进行中","优化长内容显示性能","在测试窗口中观察到，长文本和大型表格会拖慢页面响应。","对比只排版可见内容时的响应速度，并检查滚动和查找功能。"],
+  ["桌面发布","进行中","核对浏览器标签恢复","正在检查重新打开会话时，恢复内置浏览器标签对桌面响应的影响。","对比有无保留标签的情况，单独核对网页首次打开的表现。"],
+  ["代码审查","进行中","复核最新变更","逐项检查候选版本的变更范围和相关测试。","复核新增改动，标明仍需在实际窗口中验证的场景。"],
+  ["负载测试","待审","多 Agent 服务层诊断","已用模拟请求对比多个 Agent 的创建、空闲与并发工作。服务层测试未出现卡死。","等待测试评审。桌面窗口的响应速度仍需单独测量。"],
+  ["会话测试","待审","模拟引擎重开会话","已对比保留和移除 Agent 后重新打开原会话的过程。模拟环境中两种情况都能重新打开。","等待测试评审。这组结果不覆盖真实窗口和长历史内容的显示。"],
+  ["交互验证","进行中","核对加载时的停止按钮","正在核对历史消息加载完成前，能否看到并使用停止按钮。","分别确认任务运行中和已结束时的按钮状态，区分界面检查和实际操作结果。"],
+  ["排版优化","等依赖","窄窗排版 · 并行测切页","窄窗列表已完成本地对比。长代码和宽表格仍有溢出，调整后没有新增溢出场景。","等待相关页面改动合入后再提交排版调整。同时对比单页和双页切换时的进程数及草稿保留情况。"]
+];
+const states = {"进行中":"working","待审":"review","等依赖":"waiting"};
+const $ = s => document.querySelector(s);
+const ink="#243947", white="#fffcec";
+function painter(canvas){
+  const ctx=canvas.getContext("2d");
+  return (x,y,w,h,color)=>{ctx.fillStyle=color;ctx.fillRect(x,y,w,h)};
+}
+function building(){
+  const r=painter($("#logo"));
+  r(1,28,30,2,ink);r(5,6,22,22,ink);r(7,8,18,20,"#ffcb72");
+  r(3,5,26,5,ink);r(5,6,22,2,"#f27960");r(15,0,2,5,ink);r(17,0,7,3,"#18aa89");
+  for(let x of [9,17])for(let y of [12,18]){
+    r(x,y,6,5,ink);r(x+1,y+1,4,3,"#8ee6dc");r(x+1,y+1,2,1,white);
+  }
+  r(13,24,6,4,ink);r(2,22,3,6,"#319875");r(27,23,3,5,"#319875");
+}
+// Each room shares a pixel grid. The palette, props and portrait vary by desk.
+function room(canvas,i){
+  const r=painter(canvas);
+  const [wall,trim,shirt,dark,hair,shine]=[
+    ["#ffe4a8","#eab476","#f58263","#bc4f4a","#563844","#975451"],
+    ["#bde9dd","#83c7b8","#39b7ac","#227b82","#22394d","#43617a"],
+    ["#cbe3fc","#96bada","#638fe4","#405aad","#854635","#c97645"],
+    ["#ecdaf7","#c3abd7","#a280d8","#634e9a","#393046","#635071"],
+    ["#d8eaae","#adc987","#84b959","#468359","#753f43","#ac6660"],
+    ["#ffdcce","#e8aba1","#e76d89","#b74871","#3c4059","#697190"],
+    ["#ffecb9","#e5c37e","#f4b336","#ca722e","#503642","#834550"],
+    ["#bfe8ef","#87c5d3","#448db7","#34618c","#974e38","#dd8051"]
+  ][i];
+  const skin=["#ffcc99","#efb284","#ffcf9e","#ce885f","#f5ba8c","#ffd4aa","#b97656","#ffbf8e"][i];
+  const wood="#cc8253",leaf="#288a69",lime="#85cb67";
+  function box(x,y,w,h,c){r(x,y,w,h,ink);r(x+1,y+1,w-2,h-2,c)}
+  function plant(x,y){
+    r(x-1,y-14,2,10,leaf);
+    for(const [dx,dy] of [[-8,-16],[2,-19],[-5,-23],[3,-13],[-7,-11]]){
+      r(x+dx,y+dy,5,4,leaf);r(x+dx+1,y+dy-1,3,2,lime);
+      r(x+dx+(dx<0?3:-1),y+dy+2,3,3,leaf);
+    }
+    box(x-5,y-7,10,7,"#ea8257");box(x-6,y-8,12,3,"#ffbc74");r(x-3,y-5,2,3,"#ffd18e");
+  }
+  function books(x,y){
+    for(let j=0;j<4;j++){
+      const h=[12,9,14,11][j];
+      box(x+j*5,y-h,5,h,[shirt,"#f59a64",white,leaf][j]);r(x+1+j*5,y-h+3,3,1,ink);
+    }
+  }
+  r(0,0,144,88,wall);
+  for(let x=5;x<144;x+=13)r(x,0,1,55,trim);
+  r(0,51,144,10,trim);r(0,51,144,1,white);
+  const wx=i%2?83:7, sx=i%2?7:88;
+  box(wx,5,54,36,white);r(wx+3,8,48,30,"#82cfea");r(wx+3,22,48,16,"#b1eafa");
+  r(wx+33,11,7,7,"#ffea8a");r(wx+32,13,9,3,"#ffea8a");
+  for(const [x,y] of [[6,16],[31,22],[15,10]]){
+    r(wx+x,y,13,2,white);r(wx+x+3,y-2,6,2,white);
+  }
+  for(let j=0;j<6;j++){
+    const x=wx+3+j*8,y=24+(j*7+i*5)%10;
+    r(x,y,8,38-y,j%2?"#6eafc7":"#91c1d1");r(x+2,y+2,2,2,white);
+  }
+  r(wx+3,35,48,3,leaf);
+  for(let j=0;j<8;j++)r(wx+3+6*j,32+j%3,5,4,lime);
+  r(wx+26,7,2,32,white);r(wx+2,23,50,2,white);box(wx-2,40,58,4,"#f4bf84");
+  if(i%4<2){
+    box(sx,25,47,4,wood);books(sx+3,25);plant(sx+35,25);
+    r(sx+5,29,3,4,ink);r(sx+40,29,3,4,ink);
+  }else{
+    box(sx,6,46,26,wood);r(sx+2,8,42,22,"#e4aa72");
+    for(let j=0;j<3;j++){
+      const x=sx+4+j*13,y=10+(i+j*3)%5;
+      r(x,y,10,12,[white,"#fff19e","#b5eadc"][j]);r(x+4,y-1,2,2,dark);
+      for(let k=0;k<3;k++)r(x+2,y+3+k*2,6-k,1,"#92958a");
+    }
+  }
+  const cx=i%2?69:74;
+  box(cx-22,40,44,29,dark);r(cx-19,38,38,6,ink);r(cx-17,40,34,6,shirt);
+  if([0,3,5,7].includes(i))r(cx-18,29,36,28,hair);
+  if(i===0||i===5){r(cx+7,15,12,13,hair);r(cx+9,16,7,3,shine)}
+  r(cx-11,20,22,4,hair);r(cx-15,23,30,5,hair);r(cx-17,27,34,16,hair);
+  r(cx-14,33,28,15,ink);r(cx-12,47,24,4,ink);r(cx-8,50,16,3,ink);
+  r(cx-13,34,26,12,skin);r(cx-11,46,22,4,skin);r(cx-7,49,14,3,skin);
+  r(cx-16,40,3,5,skin);r(cx+13,40,3,5,skin);
+  r(cx-14,29,28,6,hair);r(cx-13,32,5,6,hair);r(cx+9,32,5,6,hair);
+  for(let j=0;j<3;j++)r(cx-8+j*6,32,4,3+(i+j*2)%5,hair);
+  r(cx-10,25,12,2,shine);r(cx-13,27,6,2,shine);r(cx+4,25,4,2,shine);
+  if(i===2||i===6){
+    r(cx-14,23,28,8,dark);r(cx-10,20,20,5,shirt);r(cx-18,29,34,3,shirt);r(cx-3,24,5,4,white);
+  }
+  if(i===1||i===4||i===7){
+    r(cx-12,19,24,2,ink);
+    for(let side of [-1,1]){
+      r(cx+side*15-1,24,3,14,ink);r(cx+side*13-1,21,3,4,ink);
+      box(cx+side*17-3,35,7,12,dark);r(cx+side*17-1,37,3,6,shirt);
+    }
+  }
+  if(i===1||i===3||i===6){
+    box(cx-12,38,11,8,skin);box(cx+1,38,11,8,skin);r(cx-1,40,2,1,ink);
+  }
+  for(const x of [cx-7,cx+5]){
+    r(x,40,2,4,ink);r(x-2,45,5,2,"#e88571");
+  }
+  r(cx-2,47,4,1,hair);r(cx-1,48,2,1,hair);
+  r(cx-16,53,32,14,ink);r(cx-20,56,40,11,ink);r(cx-18,57,36,10,shirt);
+  r(cx-14,54,28,6,shirt);r(cx-6,53,12,3,white);r(cx-3,56,6,2,white);
+  r(cx-1,58,2,8,dark);r(cx+8,59,5,3,white);
+  r(0,66,144,22,ink);r(0,67,144,13,"#f6bf81");r(0,79,144,2,"#ffe4a6");r(0,82,144,6,wood);
+  for(let j=0;j<8;j++)r((j*31+i*7)%139,83+j%4,9,1,"#b16949");
+  box(cx-17,69,34,8,"#627789");
+  for(let j=0;j<8;j++)for(let k=0;k<2;k++)r(cx-15+j*4,70+k*3,3,2,white);
+  for(const x of [cx-17,cx+8]){box(x,63,10,8,dark);box(x+1,67,9,6,skin)}
+  const mx=i%2?93:10;
+  r(mx+10,73,27,2,wood);box(mx+17,61,8,12,"#808c99");box(mx+10,71,22,3,"#a2b9bf");
+  box(mx,40,42,27,"#536379");r(mx+2,42,38,21,ink);r(mx+33,64,4,1,lime);
+  if(i===4||i===1){
+    for(let j=0;j<8;j++){
+      const h=4+(j*7+i)%12;r(mx+5+4*j,60-h,3,h,j%2?"#8ee4be":"#ffce75");
+    }
+  }else{
+    for(let j=0;j<5;j++){
+      const x=mx+5+(j%3)*2,y=45+j*3;
+      r(x,y,5,1,"#ffbf75");r(x+7,y,6+(j*5+i)%14,1,j%2?"#81e0c0":"#b3dcff");
+    }
+  }
+  const edge=i%2?15:129,mug=i%2?36:106;
+  if(i%3===2)books(edge-10,74);else plant(edge,74);
+  box(mug+7,65,6,6,white);r(mug+9,67,3,2,"#f6bf81");box(mug,63,10,11,white);
+  r(mug+1,64,8,2,hair);r(mug+3,68,4,3,shirt);
+  r(mug+3,59,2,3,white);r(mug+5,56,2,3,white);
+}
+building();
+const dialog=$("dialog"), floor=$("#floor");
+function showJob(job,art){
+  const [name,state,,progress,next]=job;
+  $("#role").textContent=name;
+  $("#progress").textContent=progress;
+  $("#next").textContent=next;
+  $("dialog .badge").className="badge "+states[state];
+  $("dialog .badge").textContent=state;
+  $("dialog canvas").getContext("2d").drawImage(art,0,0);
+  dialog.showModal();
+}
+$("#close").onclick=()=>dialog.close();
+dialog.onclick=e=>{
+  const b=dialog.getBoundingClientRect();
+  if(e.target===dialog&&(e.clientX<b.left||e.clientX>b.right||e.clientY<b.top||e.clientY>b.bottom))dialog.close();
+};
+jobs.forEach((job,i)=>{
+  const [name,state,description]=job;
+  const seat=document.createElement("button");
+  seat.className="seat";
+  seat.setAttribute("aria-haspopup","dialog");
+  seat.innerHTML=`<canvas class="art" width="144" height="88" aria-hidden="true"></canvas>
+    <span class="info"><span class="label">${name}<span class="badge ${states[state]}">${state}</span></span>
+    <span class="desc">${description}</span></span>`;
+  const art=seat.querySelector("canvas");
+  room(art,i);
+  seat.onclick=()=>showJob(job,art);
+  floor.append(seat);
+});
+const filters=["全部",...Object.keys(states)];
+function filter(state){
+  let visible=0;
+  Array.from(floor.children).forEach((seat,i)=>{
+    seat.hidden=state!=="全部"&&jobs[i][1]!==state;
+    if(!seat.hidden)visible++;
+  });
+  document.querySelectorAll("nav button").forEach((b,i)=>b.setAttribute("aria-pressed",filters[i]===state));
+  $("#count").textContent=`显示 ${visible} / ${jobs.length} 个岗位`;
+}
+filters.forEach(state=>{
+  const b=document.createElement("button");
+  const n=state==="全部"?jobs.length:jobs.filter(j=>j[1]===state).length;
+  if(states[state])b.className="state "+states[state];
+  b.innerHTML=`${state}<small>${n}</small>`;
+  b.onclick=()=>filter(state);
+  $("nav").append(b);
+});
+filter("全部");
+</script>
+</html>
